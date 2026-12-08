@@ -1,0 +1,54 @@
+{
+  "name": "@snxstudio/capacitor-scanner",
+  "version": "0.1.0",
+  "description": "Fast, warehouse-grade barcode scanner for Capacitor (Android and iOS): an aiming box, confirmation over frames, and sound, vibration and flash on every scan",
+  "main": "dist/esm/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/esm/index.d.ts",
+  "files": [
+    "android/src/main/",
+    "android/build.gradle",
+    "ios/Sources",
+    "Package.swift",
+    "SnxstudioCapacitorScanner.podspec",
+    "dist/",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/snxstudio/capacitor-scanner.git"
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/core": "^8.0.0",
+    "typescript": "~5.9.0"
+  },
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    },
+    "android": {
+      "src": "android"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "SNX Studio",
+  "homepage": "https://github.com/snxstudio/capacitor-scanner#readme",
+  "keywords": [
+    "capacitor",
+    "capacitor-plugin",
+    "barcode",
+    "scanner",
+    "zxing",
+    "warehouse"
+  ]
+}

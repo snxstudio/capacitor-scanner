@@ -1,0 +1,9 @@
+node_modules/
+dist/
+android/build/
+android/.gradle/
+android/local.properties
+.DS_Store
+.build/
+Package.resolved
+.swiftpm/
