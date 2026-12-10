@@ -1,0 +1,70 @@
+# @snxstudio/capacitor-scanner
+
+> Capacitor plugin (Android and iOS) that opens a full-screen barcode and QR code scanner with an aiming box, confirms each value over several frames, and gives sound, vibration and flash feedback. Built for warehouse, logistics and shipping labels. Install with `npm install @snxstudio/capacitor-scanner && npx cap sync`. Capacitor 8+, Android 8+ (API 26), iOS 15+. MIT licence.
+
+Key facts for generating code:
+
+- Import: `import { Scanner } from '@snxstudio/capacitor-scanner';`. Do not use `@capacitor/barcode-scanner` or `@capacitor-mlkit/barcode-scanning` APIs with it; the method is `Scanner.scan()`.
+- iOS apps need `NSCameraUsageDescription` in `ios/App/App/Info.plist`. Android needs no manual setup.
+- The plugin shows its own native screen (camera, aiming box, Close and Torch buttons). Do not build a camera preview or make the web view transparent.
+- Works on Android and iOS only. On the web `scan()` rejects as unavailable.
+
+## API
+
+`Scanner.scan(options?: ScanOptions): Promise<ScanResult>`, or `Promise<ScanManyResult>` when `continuous: true`.
+
+ScanOptions:
+- `hint?: string`: text above the aiming box. Default "Point at a barcode".
+- `formats?: BarcodeFormat[]`: barcode types to read. Default: all.
+- `expected?: string[]`: codes the user should scan. Others get red feedback and `matched: false`.
+- `continuous?: boolean`: keep scanning until the user taps Close.
+
+ScanResult: `{ code: string; format: BarcodeFormat; matched?: boolean }`. `matched` is present only when `expected` was given.
+
+ScanManyResult: `{ scans: ScanResult[] }`: distinct codes in scan order; empty if closed without scanning.
+
+BarcodeFormat: `'CODE_128' | 'CODE_39' | 'CODABAR' | 'DATA_MATRIX' | 'EAN_8' | 'EAN_13' | 'UPC_A' | 'UPC_E' | 'ITF' | 'PDF_417' | 'QR_CODE'`.
+
+Errors: the promise rejects with `error.code` set to `'cancelled'` (single mode, user closed without a read), `'permission_denied'` (no camera access) or `'invalid_format'` (unknown name in `formats`). Continuous mode never rejects with `'cancelled'`.
+
+Events: `Scanner.addListener('scan', (r: ScanResult) => void): Promise<PluginListenerHandle>` fires for each accepted code during a continuous scan. Remove with `handle.remove()` or `Scanner.removeAllListeners()`.
+
+## Examples
+
+Single scan:
+
+```ts
+try {
+  const { code, format } = await Scanner.scan({ hint: 'Scan the carton label' });
+} catch (e: any) {
+  if (e.code !== 'cancelled') throw e;
+}
+```
+
+Check against an expected code (picking):
+
+```ts
+const r = await Scanner.scan({ expected: ['PKG-2026-000418'] });
+if (!r.matched) { /* wrong item; user already got error feedback */ }
+```
+
+Scan many (receiving):
+
+```ts
+const handle = await Scanner.addListener('scan', (r) => console.log(r.code));
+const { scans } = await Scanner.scan({ continuous: true, hint: 'Scan all cartons' });
+await handle.remove();
+```
+
+## Behaviour
+
+- A value is accepted after 2 matching frames within 1.5 s; ITF, Codabar, Code 39 and values under 6 characters need 5.
+- Only the area inside the aiming box is read.
+- Android: zxing-cpp at full sensor resolution, with a second pass on a copy smoothed along the bars; media volume is raised to full while open and restored on close.
+- iOS: AVFoundation metadata output at 4K; the beep plays even with the silent switch on; UPC-A is reported as EAN_13 with a leading 0; Codabar needs iOS 15.4+.
+
+## Links
+
+- [README](https://github.com/snxstudio/capacitor-scanner#readme): full documentation, setup checklist, troubleshooting
+- [Type definitions](https://github.com/snxstudio/capacitor-scanner/blob/main/src/definitions.ts)
+- [npm package](https://www.npmjs.com/package/@snxstudio/capacitor-scanner)

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" fill="#050506"/>
+  <text x="15" y="21.5" text-anchor="middle"
+        font-family="'Syne', 'Space Grotesk', system-ui, sans-serif"
+        font-size="13" font-weight="800" letter-spacing="-0.6"
+        fill="#F4F5F7">SNX<tspan fill="#5B86FF">.</tspan></text>
+</svg>
